@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Employee - Command Center</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-grid"></div>
+        <div class="bg-glow glow-1"></div>
+        <div class="bg-glow glow-2"></div>
+        <div class="bg-glow glow-3"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div class="logo-icon pulse-ring">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>AI Employee</h1>
+                    <span class="status-badge online" id="systemStatus">
+                        <span class="status-dot"></span> Online
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="#" class="menu-item active" data-page="dashboard" onclick="showPage('dashboard')">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="menu-item" data-page="watchers" onclick="showPage('watchers')">
+                <i class="fas fa-eye"></i>
+                <span>Watchers</span>
+                <span class="menu-badge" id="watcherBadge">3</span>
+            </a>
+            <a href="#" class="menu-item" data-page="tasks" onclick="showPage('tasks')">
+                <i class="fas fa-tasks"></i>
+                <span>Tasks</span>
+                <span class="menu-badge warning" id="taskBadge">0</span>
+            </a>
+            <a href="#" class="menu-item" data-page="approvals" onclick="showPage('approvals')">
+                <i class="fas fa-check-circle"></i>
+                <span>Approvals</span>
+                <span class="menu-badge danger" id="approvalBadge">0</span>
+            </a>
+            <a href="#" class="menu-item" data-page="briefings" onclick="showPage('briefings')">
+                <i class="fas fa-file-alt"></i>
+                <span>CEO Briefings</span>
+            </a>
+            <a href="#" class="menu-item" data-page="activity" onclick="showPage('activity')">
+                <i class="fas fa-history"></i>
+                <span>Activity Log</span>
+            </a>
+            <a href="#" class="menu-item" data-page="settings" onclick="showPage('settings')">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="uptime-display">
+                <i class="fas fa-clock"></i>
+                <span id="uptime">00:00:00</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search tasks, files, activity..." id="searchInput">
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-time" id="currentTime"></div>
+                <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+                <button class="icon-btn notification-btn" onclick="showNotifications()" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-dot" id="notifDot"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Page -->
+        <div class="page active" id="page-dashboard">
+            <div class="page-header animate-slide-down">
+                <h2>Command Center</h2>
+                <p>Real-time overview of your AI Employee</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card glass animate-fade-up" style="--delay: 0.1s">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value counter" data-target="0" id="statPending">0</span>
+                        <span class="stat-label">Pending Tasks</span>
+                    </div>
+                    <div class="stat-chart">
+                        <canvas id="pendingMini" width="80" height="40"></canvas>
+                    </div>
+                </div>
+
+                <div class="stat-card glass animate-fade-up" style="--delay: 0.2s">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value counter" data-target="0" id="statProgress">0</span>
+                        <span class="stat-label">In Progress</span>
+                    </div>
+                    <div class="stat-chart">
+                        <canvas id="progressMini" width="80" height="40"></canvas>
+                    </div>
+                </div>
+
+                <div class="stat-card glass animate-fade-up" style="--delay: 0.3s">
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value counter" data-target="0" id="statDone">0</span>
+                        <span class="stat-label">Completed Today</span>
+                    </div>
+                    <div class="stat-chart">
+                        <canvas id="doneMini" width="80" height="40"></canvas>
+                    </div>
+                </div>
+
+                <div class="stat-card glass animate-fade-up" style="--delay: 0.4s">
+                    <div class="stat-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value counter" data-target="0" id="statApprovals">0</span>
+                        <span class="stat-label">Awaiting Approval</span>
+                    </div>
+                    <div class="stat-chart">
+                        <canvas id="approvalMini" width="80" height="40"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card glass animate-fade-up" style="--delay: 0.5s">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-line"></i> Activity Timeline</h3>
+                        <select class="chart-filter" id="timelineFilter">
+                            <option value="7">Last 7 Days</option>
+                            <option value="14">Last 14 Days</option>
+                            <option value="30">Last 30 Days</option>
+                        </select>
+                    </div>
+                    <canvas id="activityChart" height="200"></canvas>
+                </div>
+
+                <div class="chart-card glass animate-fade-up" style="--delay: 0.6s">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-pie"></i> Task Distribution</h3>
+                    </div>
+                    <canvas id="distributionChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Watchers & Activity Row -->
+            <div class="bottom-row">
+                <div class="card glass animate-fade-up" style="--delay: 0.7s">
+                    <div class="card-header">
+                        <h3><i class="fas fa-satellite-dish"></i> Watcher Status</h3>
+                        <button class="btn-sm" onclick="refreshWatchers()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div class="watcher-list" id="watcherList">
+                        <div class="watcher-item">
+                            <div class="watcher-icon gmail"><i class="fas fa-envelope"></i></div>
+                            <div class="watcher-info">
+                                <span class="watcher-name">Gmail Watcher</span>
+                                <span class="watcher-status">Monitoring inbox...</span>
+                            </div>
+                            <div class="watcher-pulse active"></div>
+                        </div>
+                        <div class="watcher-item">
+                            <div class="watcher-icon whatsapp"><i class="fab fa-whatsapp"></i></div>
+                            <div class="watcher-info">
+                                <span class="watcher-name">WhatsApp Watcher</span>
+                                <span class="watcher-status">Scanning messages...</span>
+                            </div>
+                            <div class="watcher-pulse active"></div>
+                        </div>
+                        <div class="watcher-item">
+                            <div class="watcher-icon files"><i class="fas fa-folder-open"></i></div>
+                            <div class="watcher-info">
+                                <span class="watcher-name">File Watcher</span>
+                                <span class="watcher-status">Watching /Inbox...</span>
+                            </div>
+                            <div class="watcher-pulse active"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass animate-fade-up" style="--delay: 0.8s">
+                    <div class="card-header">
+                        <h3><i class="fas fa-stream"></i> Live Activity Feed</h3>
+                    </div>
+                    <div class="activity-feed" id="activityFeed">
+                        <div class="activity-item">
+                            <div class="activity-dot blue"></div>
+                            <div class="activity-content">
+                                <p>System initialized</p>
+                                <span class="activity-time">Just now</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Watchers Page -->
+        <div class="page" id="page-watchers">
+            <div class="page-header animate-slide-down">
+                <h2>Watcher Control Panel</h2>
+                <p>Monitor and manage all active watchers</p>
+            </div>
+            <div class="watcher-grid" id="watcherGrid">
+                <div class="watcher-card glass animate-fade-up" style="--delay: 0.1s">
+                    <div class="watcher-card-header gmail-gradient">
+                        <i class="fas fa-envelope fa-3x"></i>
+                        <h3>Gmail Watcher</h3>
+                    </div>
+                    <div class="watcher-card-body">
+                        <div class="watcher-stat"><span>Check Interval</span><strong>120s</strong></div>
+                        <div class="watcher-stat"><span>Items Found</span><strong id="gmailFound">0</strong></div>
+                        <div class="watcher-stat"><span>Errors</span><strong id="gmailErrors">0</strong></div>
+                        <div class="watcher-stat"><span>Status</span><span class="badge green">Active</span></div>
+                    </div>
+                    <div class="watcher-card-actions">
+                        <button class="btn btn-primary"><i class="fas fa-play"></i> Start</button>
+                        <button class="btn btn-danger"><i class="fas fa-stop"></i> Stop</button>
+                    </div>
+                </div>
+
+                <div class="watcher-card glass animate-fade-up" style="--delay: 0.2s">
+                    <div class="watcher-card-header whatsapp-gradient">
+                        <i class="fab fa-whatsapp fa-3x"></i>
+                        <h3>WhatsApp Watcher</h3>
+                    </div>
+                    <div class="watcher-card-body">
+                        <div class="watcher-stat"><span>Check Interval</span><strong>30s</strong></div>
+                        <div class="watcher-stat"><span>Items Found</span><strong id="waFound">0</strong></div>
+                        <div class="watcher-stat"><span>Errors</span><strong id="waErrors">0</strong></div>
+                        <div class="watcher-stat"><span>Status</span><span class="badge green">Active</span></div>
+                    </div>
+                    <div class="watcher-card-actions">
+                        <button class="btn btn-primary"><i class="fas fa-play"></i> Start</button>
+                        <button class="btn btn-danger"><i class="fas fa-stop"></i> Stop</button>
+                    </div>
+                </div>
+
+                <div class="watcher-card glass animate-fade-up" style="--delay: 0.3s">
+                    <div class="watcher-card-header file-gradient">
+                        <i class="fas fa-folder-open fa-3x"></i>
+                        <h3>File System Watcher</h3>
+                    </div>
+                    <div class="watcher-card-body">
+                        <div class="watcher-stat"><span>Check Interval</span><strong>5s</strong></div>
+                        <div class="watcher-stat"><span>Items Found</span><strong id="fsFound">0</strong></div>
+                        <div class="watcher-stat"><span>Errors</span><strong id="fsErrors">0</strong></div>
+                        <div class="watcher-stat"><span>Status</span><span class="badge green">Active</span></div>
+                    </div>
+                    <div class="watcher-card-actions">
+                        <button class="btn btn-primary"><i class="fas fa-play"></i> Start</button>
+                        <button class="btn btn-danger"><i class="fas fa-stop"></i> Stop</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Page -->
+        <div class="page" id="page-tasks">
+            <div class="page-header animate-slide-down">
+                <h2>Task Management</h2>
+                <p>Tasks detected by watchers awaiting processing</p>
+            </div>
+            <div class="task-filters">
+                <button class="filter-btn active" onclick="filterTasks('all')">All</button>
+                <button class="filter-btn" onclick="filterTasks('email')">Email</button>
+                <button class="filter-btn" onclick="filterTasks('whatsapp')">WhatsApp</button>
+                <button class="filter-btn" onclick="filterTasks('files')">Files</button>
+            </div>
+            <div class="task-list" id="taskList">
+                <div class="empty-state">
+                    <i class="fas fa-inbox fa-4x"></i>
+                    <h3>No pending tasks</h3>
+                    <p>New tasks will appear here when watchers detect activity</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approvals Page -->
+        <div class="page" id="page-approvals">
+            <div class="page-header animate-slide-down">
+                <h2>Human-in-the-Loop Approvals</h2>
+                <p>Review and approve sensitive actions</p>
+            </div>
+            <div class="approval-list" id="approvalList">
+                <div class="empty-state">
+                    <i class="fas fa-shield-alt fa-4x"></i>
+                    <h3>No pending approvals</h3>
+                    <p>Actions requiring your approval will appear here</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Briefings Page -->
+        <div class="page" id="page-briefings">
+            <div class="page-header animate-slide-down">
+                <h2>CEO Briefings</h2>
+                <p>Weekly business intelligence reports</p>
+            </div>
+            <div class="briefing-list" id="briefingList">
+                <div class="empty-state">
+                    <i class="fas fa-chart-bar fa-4x"></i>
+                    <h3>No briefings yet</h3>
+                    <p>CEO Briefings will be generated weekly</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Page -->
+        <div class="page" id="page-activity">
+            <div class="page-header animate-slide-down">
+                <h2>Activity Log</h2>
+                <p>Complete audit trail of all AI Employee actions</p>
+            </div>
+            <div class="activity-log-table" id="activityTable">
+                <div class="empty-state">
+                    <i class="fas fa-history fa-4x"></i>
+                    <h3>No activity recorded</h3>
+                    <p>Actions will be logged here as the AI Employee works</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div class="page" id="page-settings">
+            <div class="page-header animate-slide-down">
+                <h2>Settings</h2>
+                <p>Configure your AI Employee</p>
+            </div>
+            <div class="settings-grid">
+                <div class="settings-card glass animate-fade-up">
+                    <h3><i class="fas fa-shield-alt"></i> Security</h3>
+                    <div class="setting-item">
+                        <label>Dry Run Mode</label>
+                        <label class="toggle">
+                            <input type="checkbox" checked id="dryRunToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>Dev Mode</label>
+                        <label class="toggle">
+                            <input type="checkbox" checked id="devModeToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>Rate Limit (emails/hr)</label>
+                        <input type="number" class="setting-input" value="10">
+                    </div>
+                </div>
+                <div class="settings-card glass animate-fade-up" style="--delay: 0.1s">
+                    <h3><i class="fas fa-bell"></i> Notifications</h3>
+                    <div class="setting-item">
+                        <label>Desktop Notifications</label>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>Sound Alerts</label>
+                        <label class="toggle">
+                            <input type="checkbox">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="settings-card glass animate-fade-up" style="--delay: 0.2s">
+                    <h3><i class="fas fa-palette"></i> Appearance</h3>
+                    <div class="setting-item">
+                        <label>Theme</label>
+                        <select class="setting-input" onchange="setTheme(this.value)">
+                            <option value="dark">Dark Mode</option>
+                            <option value="light">Light Mode</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>Animations</label>
+                        <label class="toggle">
+                            <input type="checkbox" checked id="animToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notifPanel">
+        <div class="notif-header">
+            <h3>Notifications</h3>
+            <button onclick="clearNotifications()">Clear All</button>
+        </div>
+        <div class="notif-list" id="notifList">
+            <div class="notif-item">
+                <i class="fas fa-rocket notif-icon blue"></i>
+                <div>
+                    <p>AI Employee initialized</p>
+                    <span>Just now</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

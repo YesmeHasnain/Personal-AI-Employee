@@ -1,0 +1,15 @@
+{
+  "name": "email-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for email operations (Gmail)",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "googleapis": "^140.0.0",
+    "dotenv": "^16.4.0"
+  }
+}

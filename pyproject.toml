@@ -1,0 +1,36 @@
+[project]
+name = "personal-ai-employee"
+version = "1.0.0"
+description = "Personal AI Employee - Autonomous Digital FTE powered by Claude Code & Obsidian"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "jinja2>=3.1.0",
+    "python-dotenv>=1.0.0",
+    "watchdog>=4.0.0",
+    "httpx>=0.27.0",
+    "websockets>=13.0",
+]
+
+[project.optional-dependencies]
+gmail = [
+    "google-auth-oauthlib>=1.2.0",
+    "google-api-python-client>=2.100.0",
+]
+whatsapp = [
+    "playwright>=1.45.0",
+]
+all = [
+    "personal-ai-employee[gmail,whatsapp]",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.0",
+    "ruff>=0.5.0",
+]

@@ -1,0 +1,37 @@
+{
+  "servers": [
+    {
+      "name": "filesystem",
+      "command": "node",
+      "args": ["@anthropic/mcp-server-filesystem"],
+      "env": {
+        "ALLOWED_PATHS": "./AI_Employee_Vault"
+      }
+    },
+    {
+      "name": "email",
+      "command": "node",
+      "args": ["./src/mcp/email-mcp/index.js"],
+      "env": {
+        "GMAIL_CREDENTIALS": "./credentials.json"
+      }
+    },
+    {
+      "name": "odoo",
+      "command": "node",
+      "args": ["./src/mcp/odoo-mcp/index.js"],
+      "env": {
+        "ODOO_URL": "http://localhost:8069",
+        "ODOO_DB": "odoo"
+      }
+    },
+    {
+      "name": "browser",
+      "command": "npx",
+      "args": ["@anthropic/browser-mcp"],
+      "env": {
+        "HEADLESS": "true"
+      }
+    }
+  ]
+}
